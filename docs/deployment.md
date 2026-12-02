@@ -35,3 +35,18 @@ Settings → Pages → Custom domain is `ballersaddict.com`. At the DNS provider
 
 Once DNS resolves, tick **Enforce HTTPS**; the certificate can take a while to
 issue. See GitHub's "Managing a custom domain for your GitHub Pages site".
+
+## Cloudflare Workers Builds
+
+The repo can also be connected to a Cloudflare Worker (Workers & Pages → Import
+a repository). `wrangler.jsonc` makes it an assets-only Worker: `wrangler deploy`
+runs `npm run build` (`build.command`) and uploads `out/`, with `404.html` for
+unknown paths. No Worker code runs.
+
+Keep `wrangler.jsonc`. Without it, `wrangler deploy` auto-configures the
+project for OpenNext (a server build), which fails against `output: "export"`.
+
+In the Worker's Settings → Build, leave **Build command** empty (the deploy
+command already builds; setting both builds twice) and keep the deploy command
+`npx wrangler deploy`. Workers Builds overrides `name` with the dashboard's
+Worker name.
