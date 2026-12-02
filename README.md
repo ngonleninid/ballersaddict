@@ -36,8 +36,9 @@ https://ba.yorhagarden.xyz, which is why that hostname is listed in
 
 | Command         | Description              |
 | --------------- | ------------------------ |
-| `npm run dev`   | Start the dev server     |
-| `npm run build` | Production build         |
+| `npm run dev`   | Pull the CMS, then start the dev server |
+| `npm run build` | Pull the CMS, then build the static site |
+| `npm run cms:pull` | Pull published content and photos from Directus |
 | `npm run start` | Serve the production build |
 | `npm run lint`  | Run ESLint               |
 
@@ -47,10 +48,11 @@ https://ba.yorhagarden.xyz, which is why that hostname is listed in
 app/               Root layout, the home, catalog, terms and privacy pages, site icons and global styles (tokens, grain, keyframes)
 components/art/    SVG components generated from the brand artwork (see Artwork)
 components/site/   Page sections: loading screen, hero, marquee, collection slider, lineup, product dialog, loupe, story, footer
-content/collections/  Collection photos, one folder per collection (see docs/collections.md)
-content/products/  Product photos for the product dialog, one folder per colourway (see Catalog)
-lib/               Colourway, catalog and collection data, the shared motion helpers and the loading-screen signal
+content/cms/       Content and photos pulled from Directus before each dev and build (gitignored; see docs/cms.md)
+content/size-charts/  Where the size charts came from
+lib/               The CMS data as colourways, catalog and collections, the shared motion helpers and the loading-screen signal
 scripts/artwork/   The Illustrator → SVG component pipeline
+scripts/cms/       The Directus pull
 scripts/baller-rig/  The Codex layer separation for the baller rig
 scripts/collections/  The photo export for collections
 scripts/products/  The product photo export
@@ -78,8 +80,8 @@ independently. The loops pause off screen and respect
 reduced motion. Scenes crossfade in a clipped frame with no nested scrolling;
 thumbnails, buttons, arrow keys, horizontal swipes and mouse drags change the
 photo. Vertical gestures still scroll the page, and nothing advances by
-itself. The photos, their alt text, headlines and per-slide layouts live in `lib/collections.ts`, and the next collection is a folder of photos plus
-one entry there; see [docs/collections.md](docs/collections.md). A button under
+itself. The photos, their alt text, headlines and per-slide layouts are edited
+in Directus; see [docs/collections.md](docs/collections.md). A button under
 the hero's heading, named after the collection, skips the dunk and jumps
 straight to the photos (`#collection`), and so does "Shop the drop" at the end
 of the dunk.
@@ -102,14 +104,14 @@ rooted at `/` so they lead back home. The page shows horizontally scrollable
 vector cards: five shorts, four tees, six crewnecks and a hoodie, with category
 filters, then the size guide (`#catalog-sizing`). Tees and crewnecks include
 the original Illustrator front
-and back views, prices and their own official size charts in `lib/apparel.ts`.
+and back views, prices and their own official size charts, edited in Directus.
 The Halloween crewneck and hoodie are traced from the client's mockups
 (`scripts/artwork/trace_apparel.py`); the hoodie has its own chart too.
 The catalog's dialogs show mockups, sizes and order links without photography.
 
 On the home page, `CategoryShowcase` (`components/site/category-showcase.tsx`)
 sits between the talent banner and the lineup: "See the full catalog", then a
-card per apparel category from `APPAREL_CATEGORIES` in `lib/apparel.ts` (Tees,
+card per apparel category from the CMS categories (Tees,
 Crewnecks and Hoodies for now), each fanning a few of its mockups with its
 piece count and starting price. The shorts get the lineup right below, so they
 have no card. A card opens `/catalog?category=<id>` with that filter and its
@@ -117,13 +119,13 @@ size guide picked; a new apparel category gets a card once it has pieces.
 The illustrated lineup below keeps its existing product-photo views.
 
 Each pair's product dialog shows its price, sizes, size chart and katalog
-photos, with **Order on WhatsApp** opening a chat with the order typed in and **Order on Instagram** opening a DM. The shop data lives in
-`lib/catalog.ts`, keyed by colourway id; names, blurbs and print colours stay
-in `lib/colorways.ts`. The photos are WebP files in
-`content/products/<colorway>/`, exported from the client's "katalog" Drive
-folder with `scripts/products/export_photos.py`, which strips their metadata.
-See [docs/catalog.md](docs/catalog.md) to change a price or size chart, or to
-add a photo.
+photos, with **Order on WhatsApp** opening a chat with the order typed in and **Order on Instagram** opening a DM. Names, prices, sizes,
+charts and photos come from Directus ([docs/cms.md](docs/cms.md)); the print
+colours stay in `lib/colorways.ts`, next to the drawn prints. The photos are
+exported from the client's "katalog" Drive folder with
+`scripts/products/export_photos.py`, which strips their metadata, then
+uploaded. See [docs/catalog.md](docs/catalog.md) to change a price or size
+chart, or to add a photo.
 
 ## Terms and privacy
 
@@ -194,8 +196,8 @@ regenerating the head:
 ### Find us map
 
 The home page ends with "Come through." (`components/site/find-us.tsx`): a
-street map of the spot in Bogor that opens Google Maps (`MAPS_URL` in
-`lib/contact.ts`), next to the WhatsApp and Instagram links. The streets come
+street map of the spot in Bogor that opens Google Maps (`maps_url` in the
+CMS settings), next to the WhatsApp and Instagram links. The streets come
 from the client's map, a 2300 px PSD [in Drive](https://drive.google.com/file/d/13VcYun4rD2rQxgGgTgkOs9-dT63B3kmm/view).
 It's i7 Creative Space's map without labels, so the link is i7's place.
 `build_map.py` traces its roads into one path and measures its pin, writing

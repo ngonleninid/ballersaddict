@@ -18,6 +18,12 @@ Actions page): `npm ci`, `npm run build`, then publishes `out/` with
 `actions/deploy-pages`. CI (`ci.yml`) also lints and builds pull requests.
 Pages is set to the **GitHub Actions** source, not a branch.
 
+Every build pulls the published content from Directus first (`prebuild`; see
+[cms.md](cms.md)), without a token. Editing content in Directus doesn't start a
+build: run **Deploy to GitHub Pages** by hand (or push) to publish it. A
+Directus outage or a content problem the pull reports fails the build, and the
+last deploy stays up.
+
 `public/.nojekyll` keeps GitHub from treating `_next/` as a Jekyll-ignored folder.
 `public/robots.txt` and `public/sitemap.xml` are hand-written with
 `https://ballersaddict.com` URLs; update the sitemap when a route is added

@@ -27,7 +27,8 @@ function views(pieces: ApparelProduct[]) {
 export function CategoryShowcase() {
   const categories = APPAREL_CATEGORIES.map((category) => {
     const pieces = APPAREL.filter((product) => product.category === category.id);
-    return { ...category, pieces, from: Math.min(...pieces.map((product) => product.price)) };
+    const prices = pieces.flatMap((product) => product.price ?? []);
+    return { ...category, pieces, from: prices.length ? Math.min(...prices) : undefined };
   }).filter((category) => category.pieces.length);
 
   return (
@@ -81,7 +82,7 @@ export function CategoryShowcase() {
                 <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h3 className="font-display text-3xl font-extrabold">{category.label}</h3>
                   <p className="text-sm font-semibold">
-                    {category.pieces.length} {category.pieces.length === 1 ? "piece" : "pieces"} · from {formatPrice(category.from)}
+                    {category.pieces.length} {category.pieces.length === 1 ? "piece" : "pieces"}{category.from !== undefined && ` · from ${formatPrice(category.from)}`}
                   </p>
                 </div>
               </Link>

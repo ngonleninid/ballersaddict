@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "cms:pull": "node scripts/cms/pull.mjs",
+    "predev": "npm run cms:pull",
     "dev": "next dev --hostname 127.0.0.1 --port 3008",
+    "prebuild": "npm run cms:pull",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3008",
     "lint": "eslint"

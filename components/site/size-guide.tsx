@@ -1,15 +1,21 @@
 import { useId } from "react";
-import { CREWNECK_CHART, HOODIE_CHART, TEE_CHART } from "@/lib/apparel";
-import { SHORTS_CHART } from "@/lib/catalog";
+import { CATEGORIES } from "@/lib/catalog";
 import { SizeChartMeasurements } from "./product-sizes";
 
-const GARMENTS = [
-  { id: "shorts", label: "Shorts", chart: SHORTS_CHART, noun: "Shorts" },
-  { id: "tees", label: "Tees", chart: TEE_CHART, noun: "Tee" },
-  { id: "crewnecks", label: "Crewnecks", chart: CREWNECK_CHART, noun: "Crewneck" },
-  { id: "hoodies", label: "Hoodies", chart: HOODIE_CHART, noun: "Hoodie" },
-] as const;
-export type GarmentCategory = (typeof GARMENTS)[number]["id"];
+/** The garment each diagram draws, by category id. A category added in the CMS needs an outline here. */
+const OUTLINES: Record<string, string> = {
+  shorts: "M85 58H235L258 238 175 248 160 174 145 248 62 238Z M83 72H237 M160 74V174 M92 89 86 145 M228 89 234 145",
+  tees: "M111 48Q160 78 209 48L293 102 264 147 240 132V248H80V132L56 147 27 102Z M132 53Q160 88 188 53",
+  hoodies: "M111 48C98 4 222 4 209 48L242 70 292 231 264 241 230 158 236 248H84L90 158 56 241 28 231 78 70Z M124 50C120 22 200 22 196 50Q160 70 124 50Z M148 62V98 M172 62V98 M114 194H206L218 230H102Z M84 232H236 M31 221 59 231 M261 231 289 221",
+  crewnecks: "M111 48Q160 76 209 48L242 70 292 231 264 241 230 158 236 248H84L90 158 56 241 28 231 78 70Z M132 53Q160 84 188 53 M84 232H236 M31 221 59 231 M261 231 289 221",
+};
+for (const category of CATEGORIES) {
+  if (!OUTLINES[category.id]) throw new Error(`Category ${category.id} has no measurement diagram in components/site/size-guide.tsx.`);
+}
+
+const GARMENTS = CATEGORIES.map(({ id, label, chart }) => ({ id, label, chart, noun: chart.garment }));
+/** A category id from the CMS. */
+export type GarmentCategory = string;
 
 /** A measurement diagram, rather than a product mockup: arrows match the table. */
 function MeasurementDiagram({ garment }: { garment: GarmentCategory }) {
@@ -18,13 +24,7 @@ function MeasurementDiagram({ garment }: { garment: GarmentCategory }) {
   const shorts = garment === "shorts";
   // The hoodie chart adds C, the sleeve, measured along the outside of the arm.
   const sleeve = garment === "hoodies";
-  const outline = shorts
-    ? "M85 58H235L258 238 175 248 160 174 145 248 62 238Z M83 72H237 M160 74V174 M92 89 86 145 M228 89 234 145"
-    : garment === "tees"
-      ? "M111 48Q160 78 209 48L293 102 264 147 240 132V248H80V132L56 147 27 102Z M132 53Q160 88 188 53"
-      : garment === "hoodies"
-        ? "M111 48C98 4 222 4 209 48L242 70 292 231 264 241 230 158 236 248H84L90 158 56 241 28 231 78 70Z M124 50C120 22 200 22 196 50Q160 70 124 50Z M148 62V98 M172 62V98 M114 194H206L218 230H102Z M84 232H236 M31 221 59 231 M261 231 289 221"
-        : "M111 48Q160 76 209 48L242 70 292 231 264 241 230 158 236 248H84L90 158 56 241 28 231 78 70Z M132 53Q160 84 188 53 M84 232H236 M31 221 59 231 M261 231 289 221";
+  const outline = OUTLINES[garment];
   return (
     <svg viewBox="0 0 340 290" role="img" aria-label={`${noun} measurement diagram: ${chart.measures.map((m) => `${m.letter} is ${m.name.toLowerCase()}`).join(", ")}`} className="mx-auto h-auto w-full max-w-[200px] sm:max-w-[300px]">
       <defs><marker id={arrow} markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="m1 1 5 2.5L1 6" fill="none" stroke="var(--ink)" strokeWidth="1.3" /></marker></defs>

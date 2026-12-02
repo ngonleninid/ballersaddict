@@ -52,7 +52,9 @@ export function ApparelDialog({ productId, onSelect, onClose }: {
           </div>
           <div>
             <h2 id={`${id}-name`} className="font-display text-[clamp(2.5rem,4vw,3.5rem)] font-extrabold leading-[0.95]">{product.name}</h2>
-            <p className="sticker font-display mt-4 -rotate-1 bg-sun text-2xl font-extrabold">{formatPrice(product.price)}</p>
+            {product.price !== undefined && (
+              <p className="sticker font-display mt-4 -rotate-1 bg-sun text-2xl font-extrabold">{formatPrice(product.price)}</p>
+            )}
             <p className="mt-4 text-lg text-ink/75">{product.description}</p>
           </div>
           <SizePicker sizes={product.sizes} value={size} onChange={setSize} />

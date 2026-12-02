@@ -1,15 +1,17 @@
+import { cms } from "@/lib/cms";
+
 /** The brand's Instagram profile, for following and seeing pieces worn. */
-export const INSTAGRAM_URL = "https://www.instagram.com/ballersaddict/";
-export const INSTAGRAM_DM_URL = "https://ig.me/m/ballersaddict";
+export const INSTAGRAM_URL = cms.settings.instagram_url;
+export const INSTAGRAM_DM_URL = cms.settings.instagram_dm_url;
 
 /**
  * Google Maps for the spot the client's map marks, in Bogor. That map shows
  * the same streets and pin as i7 Creative Space's, so this is i7's place link.
  */
-export const MAPS_URL = "https://share.google/vKAzfaHcSi4GekPwu";
+export const MAPS_URL = cms.settings.maps_url;
 
 /** Orders go through WhatsApp, on this number. */
-export const WHATSAPP_NUMBER = "+62 878-4456-1675";
+export const WHATSAPP_NUMBER = cms.settings.whatsapp_number;
 
 /** A WhatsApp chat with the brand, with `message` typed in and ready to send. */
 export function whatsappUrl(message?: string) {

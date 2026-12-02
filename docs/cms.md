@@ -1,0 +1,96 @@
+# CMS (Directus)
+
+Prices, product copy, sizes, size charts, product photos, collections and the
+contact links are edited in Directus at <https://console.i7creative.id>, under
+the **Ballersaddict** folder in the content module. Photos live in the
+**Ballersaddict** file folder (`Products` and `Collections`).
+
+The site is a static export, so it reads Directus only when it builds: `npm run
+dev` and `npm run build` first run `npm run cms:pull`
+(`scripts/cms/pull.mjs`), which writes `content/cms/` (gitignored), and the
+`lib/` modules read that. **A change in Directus goes live with the next
+deploy**: push to `main`, or run **Deploy to GitHub Pages** from the Actions
+page (`gh workflow run pages.yml --ref main`).
+
+## Collections
+
+```mermaid
+erDiagram
+  ballersaddict_categories ||--o{ ballersaddict_size_chart_rows : "size_chart"
+  ballersaddict_categories ||--o{ ballersaddict_products : "products"
+  ballersaddict_products ||--o{ ballersaddict_product_photos : "photos"
+  ballersaddict_collections ||--o{ ballersaddict_collection_photos : "photos"
+  ballersaddict_products |o--o{ ballersaddict_collection_photos : "product (shorts worn)"
+  directus_files ||--o{ ballersaddict_product_photos : "image"
+  directus_files ||--o{ ballersaddict_collection_photos : "image, cutout"
+```
+
+| Collection | What it holds |
+| --- | --- |
+| `ballersaddict_settings` (singleton) | WhatsApp number, Instagram profile and DM links, Google Maps link |
+| `ballersaddict_categories` | Shorts, Tees, Crewnecks, Hoodies: filter label, garment noun, the line under product names, and the size chart's measure names and note. The id is used in `/catalog?category=<id>` |
+| `ballersaddict_size_chart_rows` | One row per size (S–XXL) per category: A, B and C in cm |
+| `ballersaddict_products` | Shorts and apparel in catalog order: name, slug, category, price, description, sizes on sale. Shorts pick a `colorway`; apparel has an `accent` colour |
+| `ballersaddict_product_photos` | A product's photos in order: image, shot name, alt text |
+| `ballersaddict_collections` | Lookbooks, newest first by sort. The home page banner shows the first published one |
+| `ballersaddict_collection_photos` | A collection's slides in order: photo, optional cutout, alt text, two-line title, the shorts worn, focal point, and the landscape/portrait layout fields from [collections.md](collections.md#laying-out-a-slide) |
+
+Deleting a category that still has products is refused; deleting a product or
+collection deletes its photo rows (not the files). A file still used by a photo
+row can't be deleted.
+
+Products and collections have a status. Only **Published** ones reach the
+site; drafts and archived items don't.
+
+The site is English only, so nothing uses Directus translations. To add a
+language, add `translations` fields to these collections with the shared
+`languages` collection (`en-US`, `id-ID`), as the i7 website's collections do.
+
+## What stays in code
+
+Some content is drawn or laid out in code, so the CMS refers to it instead of
+holding it:
+
+- **Shorts prints.** `colorway` picks one of the five drawn prints
+  (`components/art/shorts/`); their palette is in `lib/colorways.ts`. A new
+  colourway needs new art.
+- **Apparel mockups.** Apparel art is generated vector art in
+  `public/art/apparel/<slug>-front.svg` and `-back.svg` (see
+  [catalog.md](catalog.md#apparel-vectors-and-charts)). A new apparel product
+  needs its art committed under its slug.
+- **Size guide diagrams.** Each category needs an outline in
+  `components/site/size-guide.tsx`; a category without one fails the build.
+- The terms and privacy pages, page titles and descriptions, and the WhatsApp
+  order message.
+
+## Access
+
+The pull needs no token. The Public policy can read:
+
+- the Ballersaddict settings, categories and size chart rows;
+- published products and collections, and the photo rows of published ones;
+- files in the Ballersaddict file folder and its subfolders, without their
+  `metadata` field.
+
+Drafts and other projects' files stay private. The original files are public,
+so upload photos with their metadata already stripped: the export scripts in
+[catalog.md](catalog.md#adding-a-photo) and
+[collections.md](collections.md#publishing-the-next-collection) do that.
+
+## What the pull checks
+
+`scripts/cms/pull.mjs` stops the build with a list of problems when:
+
+- a chart is missing a size or a measurement, or has a size twice;
+- a product has an unknown category or no sizes;
+- shorts have no colourway, or apparel has no accent or no art files in the repo;
+- a photo is missing or isn't an image;
+- there's no published collection, or a collection has no photos.
+
+Photos go to `content/cms/media/`, named by file id and last change, so an
+unchanged photo isn't downloaded again. WebP up to 2000 px on the long edge
+ships as uploaded. Anything else is converted by Directus to WebP at most
+2000 px, which also drops its metadata. `next/image` then makes the sizes and
+blur placeholders, as it did for the photos that used to sit in the repo.
+
+Set `DIRECTUS_URL` to pull from another Directus instance.

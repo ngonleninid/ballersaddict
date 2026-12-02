@@ -1,23 +1,12 @@
 import type { StaticImageData } from "next/image";
-import blackoutFront from "@/content/products/blackout/01-front.webp";
-import blackoutHem from "@/content/products/blackout/02-hem.webp";
-import blackoutWithTee from "@/content/products/blackout/03-with-tee.webp";
-import grapeFront from "@/content/products/grape/01-front.webp";
-import grapeHem from "@/content/products/grape/02-hem.webp";
-import limeFront from "@/content/products/lime/01-front.webp";
-import limeHem from "@/content/products/lime/02-hem.webp";
-import limeWithTee from "@/content/products/lime/03-with-tee.webp";
-import orangeFront from "@/content/products/orange/01-front.webp";
-import orangeHem from "@/content/products/orange/02-hem.webp";
-import orangeWithTee from "@/content/products/orange/03-with-tee.webp";
-import tideFront from "@/content/products/tide/01-front.webp";
-import tideHem from "@/content/products/tide/02-hem.webp";
-import tideWithTee from "@/content/products/tide/03-with-tee.webp";
-import type { ColorwayId } from "@/lib/colorways";
+import { cms, media } from "@/lib/cms";
+import { isColorway, type ColorwayId } from "@/lib/colorways";
 
 /** Every size the label cuts, smallest first. */
 export const SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 export type Size = (typeof SIZES)[number];
+
+const isSize = (size: string): size is Size => (SIZES as readonly string[]).includes(size);
 
 /** A garment's measurements per size, in cm, from the brand's size chart. */
 export type SizeChart = {
@@ -30,21 +19,32 @@ export type SizeChart = {
   note?: string;
 };
 
-/** From `size chart shortpants.jpg`, measured with the shorts laid flat. */
-export const SHORTS_CHART: SizeChart = {
-  garment: "Shorts",
-  measures: [
-    { letter: "A", name: "Length" },
-    { letter: "B", name: "Waist" },
-  ],
-  rows: {
-    S: [45.5, 25.5],
-    M: [47, 27],
-    L: [48.5, 28.5],
-    XL: [50, 30],
-    XXL: [51.5, 31.5],
-  },
+/** A product category from the CMS: a catalog filter, and one garment's size chart. */
+export type Category = {
+  id: string;
+  /** Plural, for filters and cards: "Tees". */
+  label: string;
+  /** The line under each product name: "Graphic tee". */
+  kind: string;
+  chart: SizeChart;
 };
+
+/** In catalog order. The CMS pull checks that every chart has a row for every size. */
+export const CATEGORIES: Category[] = cms.categories.map((c) => ({
+  id: c.id,
+  label: c.label,
+  kind: c.kind,
+  chart: { garment: c.noun, measures: c.measures, rows: c.rows as Record<Size, number[]>, ...(c.note && { note: c.note }) },
+}));
+
+export function categoryOf(id: string) {
+  const category = CATEGORIES.find((c) => c.id === id);
+  if (!category) throw new Error(`No category ${id} in the CMS.`);
+  return category;
+}
+
+/** The sizes a CMS product is on sale in, smallest first. */
+export const sizesOf = (sizes: string[]) => sizes.filter(isSize);
 
 export type ProductPhoto = {
   src: StaticImageData;
@@ -62,74 +62,23 @@ export type Product = {
   photos: ProductPhoto[];
 };
 
-/** The shop side of each colourway, from the catalog (`Asset katalog.ai`) and its katalog photos. */
-export const CATALOG: Record<ColorwayId, Product> = {
-  lime: {
-    price: 200_000,
-    sizes: SIZES,
-    chart: SHORTS_CHART,
-    photos: [
-      { src: limeFront, shot: "Front", alt: "The shorts laid flat: white mesh with a green doodle line and lime hibiscus." },
-      { src: limeHem, shot: "Hem", alt: "Close-up of a leg hem: white mesh, lime hibiscus and a green BA monogram." },
+/**
+ * The shop side of each published colourway, from the shorts products in the
+ * CMS. Built from the same products as `COLORWAYS`, so each of those has one.
+ */
+export const CATALOG = Object.fromEntries(
+  cms.products
+    .filter((product) => product.category === "shorts" && isColorway(product.colorway))
+    .map((product) => [
+      product.colorway!,
       {
-        src: limeWithTee,
-        shot: "With tee",
-        alt: "The shorts laid out with a white tee, its back printed with a lime Ballers Addict arc.",
+        price: product.price ?? undefined,
+        sizes: sizesOf(product.sizes),
+        chart: categoryOf("shorts").chart,
+        photos: product.photos.map((photo) => ({ src: media(photo.image), shot: photo.shot, alt: photo.alt })),
       },
-    ],
-  },
-  grape: {
-    price: 200_000,
-    sizes: SIZES,
-    chart: SHORTS_CHART,
-    photos: [
-      { src: grapeFront, shot: "Front", alt: "The shorts laid flat: lilac mesh with pink hibiscus and a pale line." },
-      { src: grapeHem, shot: "Hem", alt: "Close-up of a leg hem: lilac mesh, pink hibiscus and a white BA monogram." },
-    ],
-  },
-  orange: {
-    // The catalog prints no price for the orange pair yet.
-    sizes: SIZES,
-    chart: SHORTS_CHART,
-    photos: [
-      { src: orangeFront, shot: "Front", alt: "The shorts laid flat: orange mesh with rose hibiscus and a pink line." },
-      { src: orangeHem, shot: "Hem", alt: "Close-up of a leg hem: orange mesh, pink hibiscus and a white BA monogram." },
-      {
-        src: orangeWithTee,
-        shot: "With tee",
-        alt: "The shorts laid out with a white tee, its back printed with a coral Ballers Addict script.",
-      },
-    ],
-  },
-  tide: {
-    price: 200_000,
-    sizes: SIZES,
-    chart: SHORTS_CHART,
-    photos: [
-      { src: tideFront, shot: "Front", alt: "The shorts laid flat: deep blue mesh with yellow hibiscus outlines and a sky line." },
-      { src: tideHem, shot: "Hem", alt: "Close-up of a leg hem: blue mesh, a sky line and a pale yellow BA monogram." },
-      {
-        src: tideWithTee,
-        shot: "With tee",
-        alt: "The shorts laid out with a white tee, a sky blue BA monogram on its chest.",
-      },
-    ],
-  },
-  blackout: {
-    price: 200_000,
-    sizes: SIZES,
-    chart: SHORTS_CHART,
-    photos: [
-      { src: blackoutFront, shot: "Front", alt: "The shorts laid flat: black mesh with white line work and a sky blue BA monogram." },
-      { src: blackoutHem, shot: "Hem", alt: "Close-up of a leg hem: black mesh, white line work and a sky blue BA monogram." },
-      {
-        src: blackoutWithTee,
-        shot: "With tee",
-        alt: "The shorts laid out with a white tee, its back printed with a black Ballers Addict script.",
-      },
-    ],
-  },
-};
+    ]),
+) as Partial<Record<ColorwayId, Product>> as Record<ColorwayId, Product>;
 
 const rupiah = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 

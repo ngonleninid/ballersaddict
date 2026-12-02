@@ -3,20 +3,20 @@
 The product dialog (`components/site/product-dialog.tsx`) shows the shop side of
 each colourway: the price, the sizes, the size chart, the katalog photos, and
 **Order on WhatsApp** (the order typed in) and **Order on Instagram** (a DM).
-Most of it comes from two places in the repo; the WhatsApp number and order
-message live in `lib/contact.ts`.
+Prices, copy, sizes, charts and photos are edited in Directus (see
+[cms.md](cms.md)); the drawn art stays in the repo.
 
 | What | Where |
 | --- | --- |
 | The catalog page (`/catalog`) and its size guide | `app/catalog/page.tsx`, `components/site/product-catalog.tsx` |
-| Name, blurb, print colours | `lib/colorways.ts` |
-| WhatsApp number, order messages, Instagram links | `lib/contact.ts` |
-| Shorts price, sizes, size chart, photos and their alt text | `lib/catalog.ts` |
-| Tee/crewneck/hoodie names, prices, sizes, charts and descriptions | `lib/apparel.ts` |
+| Names, descriptions, prices, sizes, photos and their alt text | Directus: `ballersaddict_products` |
+| Category labels and size charts | Directus: `ballersaddict_categories` |
+| WhatsApp number, Instagram links | Directus: `ballersaddict_settings` |
+| Order messages | `lib/contact.ts` |
+| Shorts print colours | `lib/colorways.ts` |
 | Front/back apparel vectors and their source hashes | `public/art/apparel/` |
 | Halloween mockups the traced vectors come from | `scripts/artwork/source/halloween/` |
 | Tee/crewneck chart source filenames, hashes and Drive folder | `content/size-charts/source.json` |
-| Product photos, as shipped | `content/products/<colorway>/` |
 | Photo export | `scripts/products/export_photos.py` |
 
 The sources stay in the client's shared Drive, not in this repo: prices in
@@ -26,42 +26,42 @@ came over chat, not from the Drive, so they're kept in the repo.
 
 ## Catalog data
 
-`CATALOG` in `lib/catalog.ts` holds one entry per colourway, keyed by its id
-(`lime`, `grape`, `orange`, `tide`, `blackout`):
+Each published product in `ballersaddict_products` is a catalog card, in sort
+order. `lib/colorways.ts`, `lib/catalog.ts` and `lib/apparel.ts` turn them into
+`COLORWAYS`/`CATALOG` (shorts) and `APPAREL` (everything else):
 
-- `price`: in rupiah, as a number (`200_000`). Leave it out while the catalog
-  has no price, and the dialog shows none. `formatPrice` writes it as
-  "Rp 200.000".
-- `sizes`: the sizes on sale, smallest first, from `SIZES` (S to XXL).
-- `chart`: the size chart for the garment. `SHORTS_CHART` is the shortpants
-  chart, measured flat in cm. A tee or crewneck gets its own `SizeChart` next
-  to it, with its lettered measures and one row per size.
-- `photos`: shown after the illustrated print, in this order. Each has a
-  static import (`src`), a short `shot` name for the photo strip ("Front",
-  "Hem", "With tee") and `alt` text that says what the photo shows.
-
-`CATALOG` is a `Record<ColorwayId, Product>`, so TypeScript fails the build if
-a colourway has no entry. A new colourway also needs an entry in
-`lib/colorways.ts` and its art (see Artwork in the README).
+- `price`: in rupiah, as a plain number (`200000`). Leave it empty while the
+  catalog has no price, and the card says "Ask for price" and the dialog shows
+  none. `formatPrice` writes it as "Rp 200.000".
+- `sizes`: the sizes on sale, from S to XXL.
+- `category`: picks the size chart, which the category holds.
+- `photos`: shown after the illustrated print, in this order, each with a
+  short `shot` name for the photo strip ("Front", "Hem", "With tee") and `alt`
+  text that says what the photo shows.
+- Shorts pick a `colorway` (`lime`, `grape`, `orange`, `tide`, `blackout`),
+  one drawn print each; its colours are in `lib/colorways.ts`. A new
+  colourway also needs its art (see Artwork in the README).
 
 ## Apparel vectors and charts
 
-`lib/apparel.ts` supplies four tees (Rp180.000) and five crewnecks
-(Rp250.000), following the names and prices on artboards 1, 2 and 4 of
-`Asset katalog.ai`. All four tees have white bodies; Pink/Black/Blue/Green
-refer to their prints. The Halloween Crewneck (Rp250.000) and Halloween Hoodie
-(Rp350.000) follow; see [Traced Halloween pieces](#traced-halloween-pieces).
-`ProductCatalog` offers All, Shorts, Tees, Crewnecks and Hoodies filters; the
-apparel ones come from `APPAREL_CATEGORIES`, which also drives the home page's
-category cards. `/catalog?category=tees` (or `crewnecks`, `hoodies`, `shorts`)
-opens on that filter; the page is still prerendered on All and switches after
-hydration. Each apparel dialog has front/back vectors, size selection, the
-matching chart, previous/next products and ordering on WhatsApp or Instagram.
+The apparel products follow the names and prices on artboards 1, 2 and 4 of
+`Asset katalog.ai`: four tees (Rp180.000) and five crewnecks (Rp250.000). All
+four tees have white bodies; Pink/Black/Blue/Green refer to their prints. The
+Halloween Crewneck (Rp250.000) and Halloween Hoodie (Rp350.000) follow; see
+[Traced Halloween pieces](#traced-halloween-pieces). Each one's `slug` names
+its art, `public/art/apparel/<slug>-front.svg` and `-back.svg`, and the CMS
+pull fails if either is missing.
 
-To add an apparel category, add it to the `category` union and
-`APPAREL_CATEGORIES` in `lib/apparel.ts` with a label and a "Graphic …" kind.
-The filter and the home page card follow from there; give it a chart in
-`size-guide.tsx` when the brand has one.
+`ProductCatalog` offers All plus one filter per category, in the categories'
+sort order; the apparel ones also drive the home page's category cards.
+`/catalog?category=tees` (or `crewnecks`, `hoodies`, `shorts`) opens on that
+filter; the page is still prerendered on All and switches after hydration.
+Each apparel dialog has front/back vectors, size selection, the matching
+chart, previous/next products and ordering on WhatsApp or Instagram.
+
+To add a category, add it in `ballersaddict_categories` with its chart, and
+an outline for its measurement diagram in `OUTLINES` in
+`components/site/size-guide.tsx`; the build fails until it has one.
 
 The 18 transparent SVGs contain original paths, strokes and clipping, without
 photos, embedded bitmaps or live fonts. Re-export with the artwork Python
@@ -93,10 +93,8 @@ selects the matching guide; the guide's selector can also change it directly.
 Each product dialog only shows its garment's chart. Preserve the source values:
 crewneck increments are intentionally not uniform across sizes.
 
-A new garment's chart goes next to the others in `lib/apparel.ts`, with a
-`GARMENTS` entry in `components/site/size-guide.tsx` (an outline for its
-diagram and the name of its B measure) and its source in
-`content/size-charts/source.json`.
+A new garment's chart goes in its category in Directus, with a row per size,
+and its source in `content/size-charts/source.json`.
 
 ## Traced Halloween pieces
 
@@ -131,25 +129,23 @@ the others instead.
    portrait card and crops anything else to fit, so shoot or crop portrait 3:4.
 2. Export it with the script. It needs Python with
    `scripts/products/requirements.txt` and libwebp's `cwebp` on the `PATH`
-   (a build with `-sharp_yuv`; there is no fallback encoder). The photos in
-   the repo were exported on a Mac and haven't been re-exported since; the
-   cwebp version used wasn't recorded.
+   (a build with `-sharp_yuv`; there is no fallback encoder).
 
    ```bash
    python3 -m venv .venv && .venv/bin/pip install -r scripts/products/requirements.txt
-   .venv/bin/python scripts/products/export_photos.py content/products/lime \
+   .venv/bin/python scripts/products/export_photos.py ~/Desktop/lime \
        04-back=~/Downloads/IMG_8210.HEIC
    ```
 
-   Each `NAME=PHOTO` pair writes `content/products/<colorway>/NAME.webp`. The
-   script turns the photo upright, converts it to sRGB, scales it down to at
-   most 1600 px on the long edge (never up) and writes WebP with no metadata,
-   so no EXIF, GPS or camera details ship. Number the files in the order they
-   should show.
-3. Import the file at the top of `lib/catalog.ts` and add it to that
-   colourway's `photos`, with a `shot` name and alt text.
-4. Commit the exported photos on their own (`chore(products): …`), then the
-   catalog change.
+   Each `NAME=PHOTO` pair writes `NAME.webp` into the folder. The script
+   turns the photo upright, converts it to sRGB, scales it down to at most
+   1600 px on the long edge (never up) and writes WebP with no metadata, so no
+   EXIF, GPS or camera details ship. Uploaded originals are public, so always
+   upload the exported file, not the camera original.
+3. In Directus, open the product and add a photo: upload the file (it goes to
+   the Ballersaddict › Products folder), give it a `shot` name and alt text,
+   and drag it into place.
+4. Deploy (see [cms.md](cms.md)).
 
 `next/image` makes the smaller sizes and the blur placeholder from the one
 file, so there is nothing else to generate. A colourway can have any number of

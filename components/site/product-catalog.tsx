@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { APPAREL, APPAREL_CATEGORIES } from "@/lib/apparel";
-import { CATALOG, formatPrice } from "@/lib/catalog";
+import { APPAREL } from "@/lib/apparel";
+import { CATALOG, CATEGORIES as PRODUCT_CATEGORIES, formatPrice } from "@/lib/catalog";
 import { COLORWAYS, type ColorwayId } from "@/lib/colorways";
 import { ApparelArt } from "./apparel-art";
 import { ApparelDialog } from "./apparel-dialog";
@@ -11,13 +11,13 @@ import { ProductDialog } from "./product-dialog";
 import { SizeGuide, type GarmentCategory } from "./size-guide";
 import { ShortsArt } from "./shorts-art";
 
-const CATEGORIES = [
+const FILTERS = [
   { id: "all", label: "All", count: COLORWAYS.length + APPAREL.length },
-  { id: "shorts", label: "Shorts", count: COLORWAYS.length },
-  ...APPAREL_CATEGORIES.map(({ id, label }) => ({ id, label, count: APPAREL.filter((p) => p.category === id).length })),
-] as const;
-type Category = (typeof CATEGORIES)[number]["id"];
-const KINDS = { shorts: "Graffiti basketball shorts", ...Object.fromEntries(APPAREL_CATEGORIES.map((c) => [c.id, c.kind])) } as Record<Exclude<Category, "all">, string>;
+  ...PRODUCT_CATEGORIES.map(({ id, label }) => ({ id, label, count: id === "shorts" ? COLORWAYS.length : APPAREL.filter((p) => p.category === id).length })),
+];
+/** "all", or a category id from the CMS. */
+type Category = string;
+const KINDS = Object.fromEntries(PRODUCT_CATEGORIES.map((c) => [c.id, c.kind]));
 const PIECES = [
   ...COLORWAYS.map((colorway) => ({ ...CATALOG[colorway.id], id: colorway.id, name: colorway.name, category: "shorts" as const, accent: colorway.palette.bloom, colorway })),
   ...APPAREL,
@@ -28,7 +28,7 @@ const unsubscribed = () => () => {};
 function useLinkedCategory() {
   const search = useSyncExternalStore(unsubscribed, () => window.location.search, () => "");
   const wanted = new URLSearchParams(search).get("category");
-  return CATEGORIES.find((item) => item.id === wanted)?.id ?? null;
+  return FILTERS.find((item) => item.id === wanted)?.id ?? null;
 }
 
 /** Original vector mockups, with garment-specific sizes and front/back views. */
@@ -87,7 +87,7 @@ export function ProductCatalog() {
           </div>
         </div>
         <div role="group" aria-label="Product categories" className="mt-5 flex flex-wrap gap-2">
-          {CATEGORIES.map((item) => <button key={item.id} type="button" aria-pressed={category === item.id} aria-controls="catalog-track" onClick={() => choose(item.id)} className="rounded-full border-2 border-ink px-4 py-2 text-sm font-semibold transition-colors hover:bg-sun aria-pressed:bg-ink aria-pressed:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blaze">{item.label} <span className="ml-1 text-xs opacity-60">{item.count}</span></button>)}
+          {FILTERS.map((item) => <button key={item.id} type="button" aria-pressed={category === item.id} aria-controls="catalog-track" onClick={() => choose(item.id)} className="rounded-full border-2 border-ink px-4 py-2 text-sm font-semibold transition-colors hover:bg-sun aria-pressed:bg-ink aria-pressed:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blaze">{item.label} <span className="ml-1 text-xs opacity-60">{item.count}</span></button>)}
         </div>
         <ul
           key={category}

@@ -1,9 +1,9 @@
 # Collections
 
-The talent banner below the marquee (`/#collection`) shows the newest
-collection in `lib/collections.ts`. A collection is a folder of photos in
-`content/collections/` plus one entry in that list, so publishing the next one
-needs no code. A button in the hero's opening beat jumps to it.
+The talent banner below the marquee (`/#collection`) shows the first published
+collection in Directus (`ballersaddict_collections`, by sort order; see
+[cms.md](cms.md)). Publishing the next one needs no code. A button in the
+hero's opening beat jumps to it.
 
 ## Publishing the next collection
 
@@ -12,13 +12,12 @@ needs no code. A button in the hero's opening beat jumps to it.
    the headline, while other photos fill the banner. Check each
    focal point at both sizes.
 
-2. **Export them** into a new folder named after the collection. Name each
-   file after its place in the slider, the colourway id from
-   `lib/colorways.ts` and the shot (`NN-<colourway>-<shot>`):
+2. **Export them** into a scratch folder. Name each file after its place in
+   the slider, the colourway and the shot (`NN-<colourway>-<shot>`):
 
    ```bash
    python3 -m venv .venv && .venv/bin/pip install -r scripts/collections/requirements.txt
-   .venv/bin/python scripts/collections/export_photos.py content/collections/drop-02 \
+   .venv/bin/python scripts/collections/export_photos.py ~/Desktop/drop-02 \
      01-lime-front=~/Downloads/IMG_1234.HEIC \
      02-tide-back=~/Downloads/IMG_1240.JPG
    ```
@@ -27,75 +26,50 @@ needs no code. A button in the hero's opening beat jumps to it.
    store some shots sideways with a rotate tag, which WebP drops), converts it
    to sRGB, scales it down to at most 2000 px on the long edge (never up) and
    writes WebP with no metadata, so no location or camera details get
-   published. It needs `cwebp` (`brew install webp`). To double-check, this
-   should print nothing:
+   published. It needs `cwebp` (`brew install webp`). Uploaded files are
+   public, so upload these exports, never the originals. To double-check,
+   this should print nothing:
 
    ```bash
-   exiftool -a -G1 -s content/collections/drop-02 | grep -E 'GPS|EXIF|XMP|ICC|IFD'
+   exiftool -a -G1 -s ~/Desktop/drop-02 | grep -E 'GPS|EXIF|XMP|ICC|IFD'
    ```
 
-3. **Add the entry** at the top of `COLLECTIONS`. Import each photo, then list
-   them in slider order:
+3. **Add the collection** in Directus with a `label` ("Drop 02"), a `name`
+   and a `slug`, and add its photos in slider order. Each photo goes into the
+   Ballersaddict › Collections file folder:
 
-   ```ts
-   import drop02LimeFront from "@/content/collections/drop-02/01-lime-front.webp";
-
-   export const COLLECTIONS: Collection[] = [
-     {
-       id: "drop-02",
-       label: "Drop 02",
-       name: "The collection's name",
-       photos: [
-         {
-           src: drop02LimeFront,
-           colorway: "lime",
-           focal: "50% 40%",
-           title: ["In the", "limelight."],
-           banner: {
-             wide: { side: "left", top: 34, focal: "50% 27%" },
-             tall: { side: "left", top: 21, focal: "0% 50%" },
-           },
-           alt: `${shorts("lime")} and a white tee, leaning on a brick pillar.`,
-         },
-         // …
-       ],
-     },
-     // Drop 01 …
-   ];
-   ```
-
-   - `alt` describes the photo for screen readers. Take product names from
-     `shorts(id)`, which reads them from the colourway data, so a rename
-     reaches the alt text by itself.
-   - `colorway` identifies the shorts worn in the photo.
+   - `alt` describes the photo for screen readers, naming the shorts in full.
+   - `product` is the shorts worn in the photo.
    - `focal` is a CSS `object-position` for when the subject isn't in the
      middle of the thumbnail. It defaults to the centre.
-   - `title` is the slide's two-line banner headline, written in sentence
-     case (the banner sets it in capitals). The first photo's title is the
-     opening line, "Wear the / addiction.". Keep each line short: on phones
-     the title shares the width with the subject.
-   - `banner` optionally lays the slide out, with `wide` for landscape
-     screens and `tall` for portrait ones (below 640 px wide, or taller than
+   - `title_line_1` and `title_line_2` are the slide's two-line banner
+     headline, written in sentence case (the banner sets it in capitals). The
+     first photo's title is the opening line, "Wear the / addiction.". Keep
+     each line short: on phones the title shares the width with the subject.
+   - "Layout on landscape screens" and "Layout on portrait screens" optionally
+     lay the slide out (portrait means below 640 px wide, or taller than
      wide). The photo always fills the banner; see
      [Laying out a slide](#laying-out-a-slide).
-   - `cutout` optionally supplies a transparent opening poster image. Keep `src`
-     as the original photo; it is still used in the thumbnail selector. The
-     opening studio image uses an ImageGen background extraction, documented
-     in `content/collections/drop-01/04-tide-cutout.json`.
+   - `cutout` optionally supplies a transparent opening poster image. Keep
+     `image` as the original photo; it is still used in the thumbnail
+     selector. Drop 01's opening cutout is an ImageGen background extraction;
+     its file description in Directus records how it was made.
 
-   `CURRENT_COLLECTION` is the first entry, so the slider and the hero's button
-   switch over. Older entries can stay; only the first is shown. Deleting an
-   old folder doesn't take its photos out of git history.
+   Drag the collection to the top and publish it: the slider and the hero's
+   button switch over to the first published collection. Older ones can stay
+   published; only the first is shown.
 
-4. **Check it**: `npm run lint` and `npm run build`, then look at
-   `/#collection` at phone and desktop widths.
+4. **Check it**: `npm run build` (which pulls the CMS first), then look at
+   `/#collection` at phone and desktop widths with `npm run dev`. Deploy as
+   in [cms.md](cms.md).
 
 ## Laying out a slide
 
 Each photo slide puts its title, the "Find your pair" button under it and the
 "For the love of the game." sticker on its corner on one side of the banner,
-and crops the photo so that side is clear of the subject. Every field of
-`banner.wide` and `banner.tall` is optional:
+and crops the photo so that side is clear of the subject. Every layout field
+is optional. In Directus they're `wide_<field>` (landscape) and
+`tall_<field>` (portrait), such as `wide_side`:
 
 | Field   | What it does                                                                   | Default                 |
 | ------- | ------------------------------------------------------------------------------ | ----------------------- |

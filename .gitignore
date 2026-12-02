@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# CMS content, pulled before each dev and build (scripts/cms/pull.mjs)
+/content/cms/
+
 # next.js
 /.next/
 /out/
