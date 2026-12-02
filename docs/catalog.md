@@ -147,6 +147,6 @@ the others instead.
    and drag it into place.
 4. Deploy (see [cms.md](cms.md)).
 
-`next/image` makes the smaller sizes and the blur placeholder from the one
-file, so there is nothing else to generate. A colourway can have any number of
+Directus serves the smaller sizes and the pull makes the blur placeholder (see
+[cms.md](cms.md#photos)), so there is nothing else to generate. A colourway can have any number of
 photos; with none, the dialog shows the print without a photo strip.

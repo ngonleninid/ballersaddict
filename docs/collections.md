@@ -125,8 +125,9 @@ blocks in cream and yellow, with black uppercase text. The sticker sits on the
 headline's corner and the "Find your pair" button under it, on the side the
 slide's layout clears of the subject. Only the current slide's headline (an
 `h3` under the carousel's hidden `h2`) is exposed to assistive technology.
-Images use `next/image`, responsive `sizes` and lazy loading; full photos
-also have blurred placeholders. Update `sizes` if changing the photo widths.
+Images use `next/image`, responsive `sizes` and lazy loading, served at those
+sizes by Directus (see [cms.md](cms.md#photos)); full photos also have blurred
+placeholders. Update `sizes` if changing the photo widths.
 
 `CollectionCarousel` (`components/site/collection-carousel.tsx`) is the client
 shell around them, following the WAI-ARIA carousel pattern:

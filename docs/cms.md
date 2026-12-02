@@ -5,11 +5,15 @@ contact links are edited in Directus at <https://console.i7creative.id>, under
 the **Ballersaddict** folder in the content module. Photos live in the
 **Ballersaddict** file folder (`Products` and `Collections`).
 
-The site is a static export, so it reads Directus only when it builds: `npm run
-dev` and `npm run build` first run `npm run cms:pull`
-(`scripts/cms/pull.mjs`), which writes `content/cms/` (gitignored), and the
-`lib/` modules read that. **A change in Directus goes live with the next
-deploy**; see [deployment.md](deployment.md#publishing-cms-changes).
+The site is a static export, so it reads the content only when it builds: `npm
+run dev` and `npm run build` first run `npm run cms:pull`
+(`scripts/cms/pull.mjs`), which writes `content/cms/data.json` (gitignored),
+and the `lib/` modules read that. **A change in Directus goes live with the
+next deploy**; see [deployment.md](deployment.md#publishing-cms-changes).
+
+Photos are the exception: visitors' browsers load them straight from
+Directus's `/assets` endpoint, so the site needs console.i7creative.id up to
+show them. See [Photos](#photos).
 
 ## Collections
 
@@ -88,10 +92,19 @@ so upload photos with their metadata already stripped: the export scripts in
 - a photo is missing or isn't an image;
 - there's no published collection, or a collection has no photos.
 
-Photos go to `content/cms/media/`, named by file id and last change, so an
-unchanged photo isn't downloaded again. WebP up to 2000 px on the long edge
-ships as uploaded. Anything else is converted by Directus to WebP at most
-2000 px, which also drops its metadata. `next/image` then makes the sizes and
-blur placeholders, as it did for the photos that used to sit in the repo.
+## Photos
+
+The pull records each photo's asset URL, its size and an 8 px WebP for the
+blur placeholder. `next/image` then asks Directus for the width each screen
+needs through `lib/image-loader.ts` (`/assets/<id>?width=828&quality=75&format=webp&withoutEnlargement=true`),
+so phones don't load full-size photos and Directus drops the metadata from
+what it serves. The widths are listed in `lib/image-sizes.json`.
+
+Directus answered 503 "Server too busy" when 23 transforms ran at once, so the
+pull asks for every listed width of every photo, four at a time, before the
+build. Directus stores each one, so a first visit doesn't queue transforms. The
+first pull after new photos takes a while (about a minute for 23 photos);
+later ones take seconds. `?v=` in each URL changes when a file is replaced, so
+browsers and caches fetch the new one.
 
 Set `DIRECTUS_URL` to pull from another Directus instance.

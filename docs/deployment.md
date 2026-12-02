@@ -6,7 +6,7 @@ built from `ngonleninid/ballersaddict` by Workers Builds.
 `next build` writes plain HTML/CSS/JS to `out/` (`output: "export"` in
 `next.config.ts`). There is no server, so these are off or unavailable:
 `cacheComponents` and `partialPrefetching` (PPR can't export), the default image
-loader (`images.unoptimized` is set; the photos are already WebP), route
+loader (CMS photos go through `lib/image-loader.ts` to Directus instead), route
 handlers that read the request, redirects/rewrites/headers in
 `next.config.ts`, and server actions. Response headers go in `public/_headers`
 instead.

@@ -1,6 +1,5 @@
 import type { StaticImageData } from "next/image";
 import data from "@/content/cms/data.json";
-import { MEDIA } from "@/content/cms/media";
 
 /**
  * The published content from Directus, as `scripts/cms/pull.mjs` left it in
@@ -46,14 +45,19 @@ export type CmsData = {
       banner?: Partial<Record<"wide" | "tall", Record<string, string | number>>>;
     }[];
   }[];
+  /** Every photo above, by Directus file id: its asset URL, size and blur placeholder. */
+  media: Record<string, StaticImageData>;
 };
 
 // TypeScript types the JSON from whatever was pulled last, so go through unknown.
 export const cms = data as unknown as CmsData;
 
-/** A pulled photo, by its Directus file id. */
+/**
+ * A photo by its Directus file id, ready for `next/image`: the browser loads
+ * it from Directus, sized by `lib/image-loader.ts`.
+ */
 export function media(id: string): StaticImageData {
-  const image = MEDIA[id];
+  const image = cms.media[id];
   if (!image) throw new Error(`Photo ${id} wasn't pulled from Directus. Run npm run cms:pull.`);
   return image;
 }
