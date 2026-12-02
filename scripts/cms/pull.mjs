@@ -164,9 +164,11 @@ async function pool(list, limit, task) {
   return results;
 }
 
-// Directus answers 503 "Server too busy" when too many transforms run at once
-// (23 at once did), so pulls go a few at a time.
-const CONCURRENCY = 4;
+// The console runs with ASSETS_TRANSFORM_MAX_CONCURRENT=4: past four
+// transforms at once, server-wide, Directus answers 503 "Server too busy"
+// instead of queueing. Two at a time leaves room for editors' thumbnails and
+// the i7 website.
+const CONCURRENCY = 2;
 const WIDTHS = [...imageSizes.imageSizes, ...imageSizes.deviceSizes];
 
 // A photo is its Directus URL, its size for layout, and a tiny WebP for the

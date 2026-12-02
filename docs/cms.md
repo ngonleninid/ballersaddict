@@ -100,11 +100,15 @@ needs through `lib/image-loader.ts` (`/assets/<id>?width=828&quality=75&format=w
 so phones don't load full-size photos and Directus drops the metadata from
 what it serves. The widths are listed in `lib/image-sizes.json`.
 
-Directus answered 503 "Server too busy" when 23 transforms ran at once, so the
-pull asks for every listed width of every photo, four at a time, before the
-build. Directus stores each one, so a first visit doesn't queue transforms. The
-first pull after new photos takes a while (about a minute for 23 photos);
-later ones take seconds. `?v=` in each URL changes when a file is replaced, so
+The console runs with `ASSETS_TRANSFORM_MAX_CONCURRENT=4` (Directus's default
+is 25). When more than four transforms are running or waiting, server-wide,
+Directus rejects the next with 503 "Server too busy" instead of queueing it;
+23 at once failed that way. A size Directus has already made is served from
+storage without that check. So before the build, the pull asks for every
+listed width of every photo, two at a time to leave room for editors'
+thumbnails and the i7 website, and a first visit finds them all made. The
+first pull after new photos takes a while (23 new photos took 77 s at four at
+a time, so expect about twice that); later ones take seconds. `?v=` in each URL changes when a file is replaced, so
 browsers and caches fetch the new one.
 
 Set `DIRECTUS_URL` to pull from another Directus instance.
