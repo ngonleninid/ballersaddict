@@ -1,0 +1,14 @@
+# Cloudflare static asset headers; copied to out/_headers by `next build`.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Content-hashed by Next.js, so safe to cache forever.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep the workers.dev and preview URLs out of search; ballersaddict.com is the canonical site.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

@@ -9,8 +9,7 @@ The site is a static export, so it reads Directus only when it builds: `npm run
 dev` and `npm run build` first run `npm run cms:pull`
 (`scripts/cms/pull.mjs`), which writes `content/cms/` (gitignored), and the
 `lib/` modules read that. **A change in Directus goes live with the next
-deploy**: push to `main`, or run **Deploy to GitHub Pages** from the Actions
-page (`gh workflow run pages.yml --ref main`).
+deploy**; see [deployment.md](deployment.md#publishing-cms-changes).
 
 ## Collections
 

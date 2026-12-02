@@ -258,8 +258,8 @@ its path from `dunk-scene.tsx`; check them if the artwork changes shape.
 
 ## Deployment
 
-The site is a static export (`npm run build` writes `out/`), deployed to GitHub Pages
-at <https://ballersaddict.com> by `.github/workflows/pages.yml` on every push to `main`.
+The site is a static export (`npm run build` writes `out/`), deployed to Cloudflare
+at <https://ballersaddict.com> by Workers Builds on every push to `main`.
 Setup and constraints are in [docs/deployment.md](docs/deployment.md).
 
 ## Contributing
