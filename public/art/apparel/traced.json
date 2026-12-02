@@ -1,0 +1,72 @@
+{
+  "exporter": "scripts/artwork/trace_apparel.py",
+  "vtracer": "0.6.15",
+  "upscale": 2,
+  "seed": 32,
+  "flat": 40,
+  "exact": 12,
+  "eps": 0.3,
+  "trace": {
+    "colormode": "color",
+    "hierarchical": "stacked",
+    "mode": "spline",
+    "filter_speckle": 4,
+    "color_precision": 8,
+    "layer_difference": 1,
+    "corner_threshold": 60,
+    "length_threshold": 4.0,
+    "max_iterations": 10,
+    "splice_threshold": 45,
+    "path_precision": 2
+  },
+  "views": [
+    {
+      "file": "halloween-hoodie-front.svg",
+      "mockup": "hoodie-front.webp",
+      "sha256": "4e3c8a6e9ac0e7feea7254409dc20ee521f85aac37ef0433a225ff51c6bd1453",
+      "garment": null,
+      "bounds": [
+        127.7206,
+        123.1375,
+        847.9873,
+        824.5703
+      ]
+    },
+    {
+      "file": "halloween-hoodie-back.svg",
+      "mockup": "hoodie-back.webp",
+      "sha256": "306280e16b67ddeebbfab6819d9b07bdaa26c56af82d7147ead1f08bac33edbd",
+      "garment": null,
+      "bounds": [
+        127.2327,
+        127.5282,
+        847.9873,
+        820.1796
+      ]
+    },
+    {
+      "file": "halloween-crewneck-front.svg",
+      "mockup": "crewneck-front.webp",
+      "sha256": "8dfc4bd7e826f522afe8651e2ab8d975770eb81e9edf2efc055c1151070e1469",
+      "garment": "courtside-icon-white-crewneck-front.svg",
+      "bounds": [
+        1408.719,
+        816.0,
+        2118.465,
+        1428.478
+      ]
+    },
+    {
+      "file": "halloween-crewneck-back.svg",
+      "mockup": "crewneck-back.webp",
+      "sha256": "de5da2782a59172630e2e9cc2079aec509d22a239bee20a0946e6778dc49a571",
+      "garment": "courtside-icon-white-crewneck-back.svg",
+      "bounds": [
+        2129.137,
+        816.06,
+        2838.884,
+        1428.538
+      ]
+    }
+  ]
+}

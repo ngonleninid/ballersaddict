@@ -1,0 +1,15 @@
+{
+  "tool": "Codex CLI 0.163.0, built-in image_gen (image_generation feature)",
+  "generated": "2026-10-26",
+  "input": "<crop>.png on white, resized to 1024 px; prompts and crops in ../prompts.json",
+  "layers": {
+    "codex-hair.png": "~/.codex/generated_images/01a1740a-0e0f-7681-a466-b1044419ef03/exec-32355408-584d-45aa-b4fd-e9f1a4312574.png",
+    "codex-base.png": "~/.codex/generated_images/01a1740a-0e0f-7543-a228-3ee938133e75/exec-4ab2ec2a-9826-4aa3-bf57-86a2f1f5e2e4.png",
+    "codex-eyes-open.png": "~/.codex/generated_images/01a1740a-0e0f-7a03-b55a-e9fac77bb949/exec-4ca4b5e9-7359-41c7-84cc-4bbd192195c3.png",
+    "codex-eyes-closed.png": "~/.codex/generated_images/01a1740a-0e0f-7b62-8d73-030805aabb86/exec-780f12b6-c33e-41b2-b000-d062708e01f8.png",
+    "codex-tongue.png": "~/.codex/generated_images/01a17421-84f6-7523-93a5-cf8468b1b6cd/exec-7603b9bc-9792-48de-9e5e-07098b9ec7c9.png",
+    "codex-no-tongue.png": "~/.codex/generated_images/01a17421-84f6-76d3-a580-dcb207c98e9a/exec-d6c7823d-8947-46bd-b4db-e36889cd3281.png",
+    "codex-front-leg.png": "~/.codex/generated_images/01a17421-84f6-7501-b46a-c740b67bcebb/exec-39069a8c-5c99-41b0-996d-07e41f422038.png",
+    "codex-back-leg.png": "~/.codex/generated_images/01a17421-84f6-7e51-a83e-443b2d536a23/exec-8dc9ba7b-2101-4faa-bfc6-6c8cefa72d61.png"
+  }
+}

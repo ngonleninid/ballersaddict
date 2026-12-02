@@ -1,0 +1,8 @@
+{
+  "source": "04-tide-studio.webp",
+  "output": "04-tide-cutout.webp",
+  "created": "2026-10-30",
+  "tool": "Built-in ImageGen",
+  "method": "Generated background extraction from the original studio photo; converted to WebP with alpha preserved. The source photo remains unchanged.",
+  "prompt": "Use case: background-extraction. Asset type: an exact photographic talent cutout for an animated basketball streetwear website. Remove ONLY the plain studio background from the provided photo. Keep the same actual adult male, exact likeness, facial expression, curly hair, black long-sleeve Ballers Addict shirt with its mustard script, blue patterned shorts, hands gripping the basketball, bare legs, socks and sneakers. Preserve the original pose, proportions, original photographic pixels and natural colors as closely as possible; do not redraw, beautify, restyle, add text or invent clothing graphics. Include all visible parts within the original source framing, with clean hair detail and clean transparent gaps between limbs. Keep the real basketball in his hands; it is part of the person cutout. Fully transparent alpha everywhere else, no background, no floor, no cast floor shadow, no outline, no sticker border, no extra limbs or objects. Portrait composition with just a small transparent margin around the subject, including the lower visible shoes from the source."
+}

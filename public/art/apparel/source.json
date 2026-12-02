@@ -1,0 +1,188 @@
+{
+  "source": "Asset katalog.ai",
+  "sha256": "ff884ef89674d0b9ad3256bc83a1ae60593a22fdc717e5602681e10ac712a57f",
+  "pymupdf": "1.26.7",
+  "exporter": "scripts/artwork/export_apparel.py",
+  "views": [
+    {
+      "file": "pink-logo-tee-front.svg",
+      "artboard": 1,
+      "bounds": [
+        1352.1967,
+        169.42901999999998,
+        1988.5917,
+        710.39402
+      ]
+    },
+    {
+      "file": "pink-logo-tee-back.svg",
+      "artboard": 1,
+      "bounds": [
+        2137.9219000000003,
+        169.42901999999998,
+        2774.3169000000003,
+        710.39402
+      ]
+    },
+    {
+      "file": "black-logo-tee-front.svg",
+      "artboard": 1,
+      "bounds": [
+        1352.1967,
+        762.2369,
+        1988.5917,
+        1303.2019
+      ]
+    },
+    {
+      "file": "black-logo-tee-back.svg",
+      "artboard": 1,
+      "bounds": [
+        2137.9219000000003,
+        762.2369,
+        2774.3169000000003,
+        1303.2019
+      ]
+    },
+    {
+      "file": "blue-curve-tee-front.svg",
+      "artboard": 2,
+      "bounds": [
+        1360.7811,
+        168.35585,
+        1997.0920999999998,
+        709.25185
+      ]
+    },
+    {
+      "file": "blue-curve-tee-back.svg",
+      "artboard": 2,
+      "bounds": [
+        2144.0038,
+        168.57356000000001,
+        2780.9408,
+        709.97456
+      ]
+    },
+    {
+      "file": "green-curve-tee-front.svg",
+      "artboard": 2,
+      "bounds": [
+        1360.7811,
+        762.7479000000001,
+        1997.0920999999998,
+        1303.6449
+      ]
+    },
+    {
+      "file": "green-curve-tee-back.svg",
+      "artboard": 2,
+      "bounds": [
+        2146.7019999999998,
+        761.3492,
+        2783.6389999999997,
+        1302.7502
+      ]
+    },
+    {
+      "file": "courtside-icon-crewneck-front.svg",
+      "artboard": 4,
+      "bounds": [
+        1366.4269,
+        146.94019999999995,
+        2076.1739,
+        759.4182
+      ]
+    },
+    {
+      "file": "courtside-icon-crewneck-back.svg",
+      "artboard": 4,
+      "bounds": [
+        2086.7033,
+        146.94019999999995,
+        2796.4503,
+        759.4182
+      ]
+    },
+    {
+      "file": "courtside-icon-white-crewneck-front.svg",
+      "artboard": 4,
+      "bounds": [
+        1408.7187,
+        816.0002999999999,
+        2118.4647,
+        1428.4783
+      ]
+    },
+    {
+      "file": "courtside-icon-white-crewneck-back.svg",
+      "artboard": 4,
+      "bounds": [
+        2129.1369,
+        816.0596,
+        2838.8839,
+        1428.5376
+      ]
+    },
+    {
+      "file": "courtside-icon-lowback-crewneck-front.svg",
+      "artboard": 4,
+      "bounds": [
+        1405.3224,
+        1461.8659,
+        2115.0694,
+        2074.3439
+      ]
+    },
+    {
+      "file": "courtside-icon-lowback-crewneck-back.svg",
+      "artboard": 4,
+      "bounds": [
+        2132.532,
+        1461.8659,
+        2842.279,
+        2074.3439
+      ]
+    },
+    {
+      "file": "courtside-icon-lowback-white-crewneck-front.svg",
+      "artboard": 4,
+      "bounds": [
+        1390.844,
+        2126.3949,
+        2100.591,
+        2738.8729
+      ]
+    },
+    {
+      "file": "courtside-icon-lowback-white-crewneck-back.svg",
+      "artboard": 4,
+      "bounds": [
+        2119.8004,
+        2126.4542,
+        2829.5474,
+        2738.9322
+      ]
+    },
+    {
+      "file": "courtside-icon-sleeve-crewneck-front.svg",
+      "artboard": 4,
+      "bounds": [
+        1408.8611999999998,
+        2806.6866,
+        2118.6072,
+        3419.1646
+      ]
+    },
+    {
+      "file": "courtside-icon-sleeve-crewneck-back.svg",
+      "artboard": 4,
+      "bounds": [
+        2129.1369,
+        2806.6866,
+        2838.8839,
+        3419.1646
+      ]
+    }
+  ]
+}
