@@ -64,7 +64,9 @@ holding it:
 
 ## Access
 
-The pull needs no token. The Public policy can read:
+The pull needs no token. Anonymous access comes from the **Ballersaddict
+public read** policy, attached to Public (Settings › Access Policies), next to
+the default Public policy the i7 website uses. It can read:
 
 - the Ballersaddict settings, categories and size chart rows;
 - published products and collections, and the photo rows of published ones;
